@@ -1,3 +1,4 @@
+
 # CryptoPulse
 
 CryptoPulse is a Flutter cryptocurrency market dashboard with a FastAPI backend. It includes market data, search, charts, and a local watchlist.
@@ -115,3 +116,7 @@ The backend must remain running and reachable while using the installed APK.
 - `/api/watchlist?ids=bitcoin,ethereum`
 
 The backend caches CoinGecko responses for 60 seconds and falls back to demo data during timeouts or rate limits. Set `CACHE_TTL_SECONDS` to change the cache duration.
+=======
+# Crypto_App
+CryptoPulse is a Flutter-based cryptocurrency market tracking app featuring real-time market data, interactive price charts, coin details, search, filters, sorting, and personalized watchlists, powered by REST API integration and a backend service.
+
