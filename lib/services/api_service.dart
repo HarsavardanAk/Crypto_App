@@ -19,6 +19,25 @@ class CryptoApiService {
         ),
       );
   final Dio _dio;
-  Future<List<Coin>> getCoins({int page = 1}) async { final response = await _dio.get('/coins', queryParameters: {'page': page, 'per_page': 50}); final data = response.data['data'] as List? ?? []; return data.whereType<Map>().map((item) => Coin.fromJson(Map<String, dynamic>.from(item))).toList(); }
-  Future<List<Coin>> search(String query) async { final response = await _dio.get('/search', queryParameters: {'q': query}); final data = response.data['data']; final results = data is Map ? data['coins'] as List? ?? [] : []; return results.whereType<Map>().map((item) => Coin.fromJson(Map<String, dynamic>.from(item))).toList(); }
+  Future<List<Coin>> getCoins({int page = 1}) async {
+    final response = await _dio.get(
+      '/coins',
+      queryParameters: {'page': page, 'per_page': 50},
+    );
+    final data = response.data['data'] as List? ?? [];
+    return data
+        .whereType<Map>()
+        .map((item) => Coin.fromJson(Map<String, dynamic>.from(item)))
+        .toList();
+  }
+
+  Future<List<Coin>> search(String query) async {
+    final response = await _dio.get('/search', queryParameters: {'q': query});
+    final data = response.data['data'];
+    final results = data is Map ? data['coins'] as List? ?? [] : [];
+    return results
+        .whereType<Map>()
+        .map((item) => Coin.fromJson(Map<String, dynamic>.from(item)))
+        .toList();
+  }
 }
