@@ -37,7 +37,12 @@ class CryptoApiService {
     final results = data is Map ? data['coins'] as List? ?? [] : [];
     return results
         .whereType<Map>()
-        .map((item) => Coin.fromJson(Map<String, dynamic>.from(item)))
+        .map((item) => Map<String, dynamic>.from(item))
+        .where(
+          (item) =>
+              item['current_price'] is num && item['current_price'] > 0,
+        )
+        .map(Coin.fromJson)
         .toList();
   }
 }

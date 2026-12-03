@@ -45,8 +45,22 @@ async def global_market(): return {"data":await cg("/global") or {"data":{"total
 
 @app.get("/api/search")
 async def search(q: str = Query(..., min_length=1)):
-    data = await cg("/search", {"query":q}) or {"coins":[x for x in DEMO if q.lower() in x["name"].lower() or q.lower() in x["symbol"]]}
-    return {"data":data,"meta":{"source":"coingecko"}}
+    search_data = await cg("/search", {"query":q})
+    if search_data:
+        ids = [coin["id"] for coin in search_data.get("coins", [])[:25]]
+        market_data = await cg("/coins/markets", {"vs_currency":"usd","ids":",".join(ids),"sparkline":"true"}) if ids else []
+        # Identity-only search results do not contain prices or chart data.
+        # Do not return them as market cards because the client would display
+        # their missing numeric fields as zero.
+        valid_market_data = [
+            coin for coin in (market_data or [])
+            if isinstance(coin.get("current_price"), (int, float))
+            and coin["current_price"] > 0
+        ]
+        data = {"coins": valid_market_data}
+    else:
+        data = {"coins":[x for x in DEMO if q.lower() in x["name"].lower() or q.lower() in x["symbol"]]}
+    return {"data":data,"meta":{"source":"coingecko" if search_data else "demo"}}
 
 @app.get("/api/watchlist")
 async def watchlist(ids: str = Query("")):

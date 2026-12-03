@@ -16,6 +16,7 @@ class CryptoController extends GetxController {
   final selectedTab = 0.obs;
   final searchController = TextEditingController();
   Timer? _debounce;
+  int _searchRequestId = 0;
   @override
   void onInit() {
     super.onInit();
@@ -58,12 +59,18 @@ class CryptoController extends GetxController {
 
   void searchChanged(String value) {
     _debounce?.cancel();
+    final requestId = ++_searchRequestId;
     query.value = value;
     _debounce = Timer(const Duration(milliseconds: 350), () async {
-      if (value.trim().isEmpty) return;
+      if (value.trim().isEmpty) {
+        await loadCoins();
+        return;
+      }
       try {
         final result = await api.search(value.trim());
-        if (result.isNotEmpty) coins.assignAll(result);
+        if (requestId == _searchRequestId && query.value == value) {
+          if (result.isNotEmpty) coins.assignAll(result);
+        }
       } catch (_) {}
     });
   }
