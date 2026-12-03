@@ -17,7 +17,7 @@ class MarketsPage extends StatelessWidget {
             style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
-          const Text('Live assets from the CryptoPulse backend'),
+          const Text('Live assets from the CryptoPulse'),
           const SizedBox(height: 20),
           Wrap(
             spacing: 8,

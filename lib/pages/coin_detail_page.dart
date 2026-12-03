@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:get/get.dart';
@@ -10,10 +12,37 @@ import '../widgets/coin_tile.dart';
 class CoinDetailPage extends StatelessWidget {
   final Coin coin;
   const CoinDetailPage({super.key, required this.coin});
+
+  List<FlSpot> _chartSpots() {
+    final values = coin.sparkline.where((value) => value.isFinite).toList();
+    if (values.length < 2) return const [FlSpot(0, 0.5), FlSpot(1, 0.5)];
+
+    final first = values.first == 0 ? 1 : values.first;
+    final movement = values.map((value) => (value - first) / first).toList();
+    final minValue = movement.reduce((a, b) => math.min(a, b).toDouble());
+    final maxValue = movement.reduce((a, b) => math.max(a, b).toDouble());
+    final range = maxValue - minValue;
+    final step = math.max(1, (movement.length / 80).ceil());
+    final sampled = <double>[];
+    for (var i = 0; i < movement.length; i += step) {
+      sampled.add(movement[i]);
+    }
+    if (sampled.last != movement.last) sampled.add(movement.last);
+
+    return [
+      for (var i = 0; i < sampled.length; i++)
+        FlSpot(
+          i.toDouble(),
+          range == 0 ? 0.5 : 0.12 + ((sampled[i] - minValue) / range) * 0.76,
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final up = coin.change >= 0;
     final c = Get.find<CryptoController>();
+    final chartSpots = _chartSpots();
     return Scaffold(
       appBar: AppBar(
         actions: [
@@ -35,18 +64,21 @@ class CoinDetailPage extends StatelessWidget {
             children: [
               CoinLogo(coin: coin),
               const SizedBox(width: 13),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    coin.name,
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      coin.name,
+                      softWrap: true,
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                  Text(coin.symbol, style: const TextStyle(color: muted)),
-                ],
+                    Text(coin.symbol, style: const TextStyle(color: muted)),
+                  ],
+                ),
               ),
             ],
           ),
@@ -65,18 +97,26 @@ class CoinDetailPage extends StatelessWidget {
             child: LineChart(
               LineChartData(
                 minY: 0,
-                maxY: 11,
+                maxY: 1,
+                minX: 0,
+                maxX: math.max(1, chartSpots.length - 1).toDouble(),
                 gridData: const FlGridData(show: false),
                 titlesData: const FlTitlesData(show: false),
+                borderData: FlBorderData(show: false),
+                lineTouchData: const LineTouchData(enabled: false),
                 lineBarsData: [
                   LineChartBarData(
-                    spots: [
-                      for (var i = 0; i < coin.sparkline.length; i++)
-                        FlSpot(i.toDouble(), coin.sparkline[i]),
-                    ],
+                    spots: chartSpots,
                     color: up ? positive : negative,
                     isCurved: true,
+                    curveSmoothness: 0.25,
+                    barWidth: 2.5,
+                    preventCurveOverShooting: true,
                     dotData: const FlDotData(show: false),
+                    belowBarData: BarAreaData(
+                      show: true,
+                      color: (up ? positive : negative).withValues(alpha: 0.08),
+                    ),
                   ),
                 ],
               ),
